@@ -10,7 +10,7 @@ name = "sleep-cycle"
 path = "src/main.rs"
 
 [dependencies]
-datafusion = "43"
+datafusion = "56"
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 
 [profile.release]

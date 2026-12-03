@@ -78,7 +78,7 @@ async fn run() -> Result<String, DataFusionError> {
     ctx.register_json(
         "facts",
         &input,
-        NdJsonReadOptions::default().file_extension(&ext),
+        JsonReadOptions::default().file_extension(&ext),
     )
     .await?;
 

@@ -16,9 +16,9 @@ path = "src/main.rs"
 # so the GPT-2 forward pass is implemented directly on candle-core + candle-nn
 # primitives — this *is* ADR-0014 Option B's "Rust port of surprisal.py's
 # surprisal loop". candle-transformers is therefore not a dependency.
-candle-core = "0.9"
-candle-nn = "0.9"
-tokenizers = "0.20"
+candle-core = "0.11"
+candle-nn = "0.11"
+tokenizers = "0.23"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
