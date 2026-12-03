@@ -21,7 +21,7 @@
 #
 # ---- build stage -----------------------------------------------------------
 # go.mod pins `go 1.25.0` (genkit v1.10.0 requires it), so the builder is 1.25.
-FROM --platform=$BUILDPLATFORM golang:1.25-bookworm AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm AS build
 WORKDIR /src
 
 # Cache module downloads on their own layer.

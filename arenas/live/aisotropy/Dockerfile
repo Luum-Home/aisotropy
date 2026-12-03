@@ -14,7 +14,7 @@
 # The agnes API key is NEVER baked into the image: it is read from the environment
 # at container start (see run-docker.sh), exactly like the native run.sh path.
 
-FROM golang:1.25-bookworm AS build
+FROM golang:1.27.4-bookworm AS build
 WORKDIR /src
 
 # Root aisotropy module source the adapter's replace directive resolves against.

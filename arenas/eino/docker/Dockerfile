@@ -24,7 +24,7 @@
 # against the containerized server over HTTP.)
 
 # ---- Stage 1: build a static binary ----
-FROM golang:1.25-bookworm AS build
+FROM golang:1.27.4-bookworm AS build
 WORKDIR /src
 
 # Prime the module cache off the manifests first so edits to source don't bust it.
