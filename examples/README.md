@@ -21,13 +21,14 @@ extensible runtime. Every rung pairs with a short [tutorial lesson](../docs/tuto
 | 03 | [`multi-tenant/`](multi-tenant) | Isolation by construction — the core property | `cd examples/multi-tenant && go run .` | [03 · Multi-tenant isolation](../docs/tutorial/03-multi-tenant.md) |
 | 04 | [`auth-scopes/`](auth-scopes) | `WithAuthenticator` + JWT + scope-gated tools | `cd examples/auth-scopes && go run .` | [04 · Auth & scopes](../docs/tutorial/04-auth-scopes.md) |
 | 05 | [`knowledge-rag/`](knowledge-rag) | `IngestKnowledge` + retrieval-augmented turns | `cd examples/knowledge-rag && go run .` | [05 · Knowledge & RAG](../docs/tutorial/05-knowledge-rag.md) |
-| 06 | [`task-agent/`](task-agent) | `App.RunTask` — the key-broker sandbox (needs Docker) | `cd examples/task-agent && go run .` | [06 · Sandboxed tasks](../docs/tutorial/06-sandboxed-task.md) |
-| 07 | [`task-fanout/`](task-fanout) | `App.RunTasks` — concurrent fan-out (needs Docker) | `cd examples/task-fanout && go run .` | [07 · Concurrent tasks](../docs/tutorial/07-concurrent-tasks.md) |
+| 06 | [`task-agent/`](task-agent) | `App.RunTask` — the key-broker sandbox (needs Docker) | `cd examples/task-agent && go run -tags keybroker .` | [06 · Sandboxed tasks](../docs/tutorial/06-sandboxed-task.md) |
+| 07 | [`task-fanout/`](task-fanout) | `App.RunTasks` — concurrent fan-out (needs Docker) | `cd examples/task-fanout && go run -tags keybroker .` | [07 · Concurrent tasks](../docs/tutorial/07-concurrent-tasks.md) |
 | 08 | [`plugin-template/`](plugin-template) | Ship a capability without recompiling the core | `cd examples/plugin-template && node server.js` | [08 · Extend the runtime](../docs/tutorial/08-extend.md) |
 | 09 | [`serve-http/`](serve-http) | `App.Run` — the network boundary, curl, deploy | `cd examples/serve-http && go run .` | [09 · Serve over HTTP](../docs/tutorial/09-serve-http.md) |
 
 Rungs **00–05** run entirely **keyless and Docker-less** — a single `go run .` with no
-setup. Rungs **06–07** need Docker (the sandbox is a real container). Rung **08** is an
+setup. Rungs **06–07** need Docker (the sandbox is a real container) and the `keybroker`
+build tag (`go run -tags keybroker .`), which is what compiles `App.RunTask`/`RunTasks` in. Rung **08** is an
 out-of-process MCP plugin — the `node server.js` line runs the tool server on its own; the
 lesson shows how the runtime loads it. Rungs **04** and **09** boot an HTTP server and print
 `curl` commands.
