@@ -53,6 +53,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 	"time"
@@ -295,6 +296,47 @@ type openAICompatInput struct {
 	RawBody []byte `contentType:"application/json"`
 }
 
+// oaiBodyCapContext hands Huma a request body that ends after
+// maxOAIRequestBytes+1 bytes. Close still reaches the real request body.
+type oaiBodyCapContext struct {
+	oaiHumaContext
+	body io.Reader
+}
+
+// oaiHumaContext lets oaiBodyCapContext embed huma.Context: embedded as
+// "Context" the field would shadow the interface's Context() method.
+type oaiHumaContext = huma.Context
+
+func (c *oaiBodyCapContext) BodyReader() io.Reader { return c.body }
+
+type oaiCappedBody struct {
+	io.Reader
+	closer io.Closer
+}
+
+func (b oaiCappedBody) Close() error { return b.closer.Close() }
+
+// oaiCapBody bounds how much of the body Huma buffers, BEFORE it reads it.
+//
+// Huma enforces its own MaxBodyBytes on RawBody operations (since v2.40.0, 1
+// MiB by default) and answers an oversized body with an RFC-7807 problem
+// document, which an OpenAI SDK client cannot parse. Reading at most one byte
+// past the limit keeps the buffer bounded, never trips Huma's limit (set to the
+// same max+1 on the operation), and leaves the rejection to the handler's size
+// check, which answers with the OpenAI error envelope.
+func oaiCapBody(ctx huma.Context, next func(huma.Context)) {
+	src := ctx.BodyReader()
+	if src == nil {
+		next(ctx)
+		return
+	}
+	var body io.Reader = io.LimitReader(src, maxOAIRequestBytes+1)
+	if closer, ok := src.(io.Closer); ok {
+		body = oaiCappedBody{Reader: body, closer: closer}
+	}
+	next(&oaiBodyCapContext{oaiHumaContext: ctx, body: body})
+}
+
 // RegisterOpenAICompat mounts POST /v1/chat/completions, the OpenAI
 // Chat-Completions-compatible shim (ADR-0066). Its parameter list mirrors
 // RegisterStream/RegisterAISDK/RegisterAGUI one-for-one so aisotropy/app.go
@@ -330,6 +372,11 @@ func RegisterOpenAICompat(api huma.API, client llm.Client, wm *memory.WorkingMem
 		// messages[].content; unknown params ignored). SkipValidateBody stops
 		// Huma from validating the JSON object against RawBody's own schema.
 		SkipValidateBody: true,
+		// Body bound: oaiCapBody stops reading at maxOAIRequestBytes+1, so
+		// Huma's own limit (one byte above it) never fires and the handler's
+		// size check is the one that answers, with the OpenAI envelope.
+		MaxBodyBytes: maxOAIRequestBytes + 1,
+		Middlewares:  huma.Middlewares{oaiCapBody},
 		// Principal-derived identity (ADR-0066): no tenant/user path params on
 		// this route — BindAuthMiddleware requires a VERIFIED principal carrying
 		// tenant/user claims and injects it into ctx; NoAuth/no-auth setups 401.
@@ -374,12 +421,9 @@ func RegisterOpenAICompat(api huma.API, client llm.Client, wm *memory.WorkingMem
 		// discipline the aisdk adapter established).
 		// Size gate BEFORE unmarshalling: rejecting a 50 MiB body costs a
 		// length check, decoding it costs the allocation we are refusing.
-		// (Huma has already read RawBody into memory by this point, so this is
-		// not the pre-buffer bound voicebox achieves with read(max+1) on a
-		// stream — closing that fully means an http.MaxBytesReader at the
-		// server, which would apply to every route and is a separate change.
-		// This bound is still the difference between one over-sized buffer and
-		// an unbounded decode into thousands of message structs.)
+		// oaiCapBody already stopped the read at max+1 bytes (the voicebox
+		// read(max+1) bound), so RawBody is at most one byte over the limit
+		// and a longer body arrives here truncated, never decoded.
 		if len(in.RawBody) > maxOAIRequestBytes {
 			return nil, newOAIError(http.StatusRequestEntityTooLarge, oaiErrTypeInvalidRequest,
 				fmt.Sprintf("request body exceeds the %d byte limit", maxOAIRequestBytes))
