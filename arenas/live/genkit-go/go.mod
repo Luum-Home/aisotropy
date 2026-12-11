@@ -1,8 +1,6 @@
 module genkit-go-live-arena
 
-go 1.26.0
-
-toolchain go1.26.10
+go 1.27.4
 
 require (
 	github.com/firebase/genkit/go v1.10.0

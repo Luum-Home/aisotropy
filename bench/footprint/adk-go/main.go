@@ -31,6 +31,11 @@ type fakeModel struct{}
 
 func (fakeModel) Name() string { return "offline-stub" }
 
+// Capabilities is required by model.LLM since adk-go v2.9.0. The stub answers
+// with plain text and the agent sets no output schema, so it declares none of
+// the optional capabilities (the zero value).
+func (fakeModel) Capabilities() model.Capabilities { return model.Capabilities{} }
+
 func (fakeModel) GenerateContent(ctx context.Context, req *model.LLMRequest, stream bool) iter.Seq2[*model.LLMResponse, error] {
 	return func(yield func(*model.LLMResponse, error) bool) {
 		yield(&model.LLMResponse{

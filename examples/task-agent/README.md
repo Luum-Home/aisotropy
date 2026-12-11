@@ -57,11 +57,15 @@ exfiltrates that env var, the key is gone. Here the key was never in the room.
 
 ```bash
 cd examples/task-agent
-go run .
+go run -tags keybroker .
 ```
 
 Requirements:
 
+- **`-tags keybroker`** — `App.RunTask` / `App.RunTasks` are only compiled into
+  builds with the `keybroker` build tag (see
+  [`docs/deployment/index.md`](../../docs/deployment/index.md)). A plain `go run .`
+  or `go build ./...` here fails with `undefined: aisotropy.TaskRequest`.
 - **Docker** — the sandbox provider shells out to the `docker` CLI (no Docker Go
   SDK). Without a running Docker daemon, `RunTask` fails at sandbox creation and
   the program prints a clear message.
@@ -83,7 +87,7 @@ key ever entering the container:
 
 ```bash
 export OPENROUTER_API_KEY=sk-or-...   # or OPENAI_API_KEY / ANTHROPIC_API_KEY
-go run .
+go run -tags keybroker .
 ```
 
 Provider selection follows the same precedence as the rest of Aisotropy:

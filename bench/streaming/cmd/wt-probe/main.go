@@ -17,7 +17,7 @@ import (
 )
 
 func main() {
-	var d webtransport.Dialer
+	var d webtransport.Transport
 	d.TLSClientConfig = &tls.Config{InsecureSkipVerify: true, NextProtos: []string{"h3"}}
 	d.QUICConfig = &quic.Config{EnableDatagrams: true, EnableStreamResetPartialDelivery: true}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

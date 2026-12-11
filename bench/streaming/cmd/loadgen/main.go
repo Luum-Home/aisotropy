@@ -329,7 +329,7 @@ func pickCreds() credentials.TransportCredentials { return insecure.NewCredentia
 //     ONE shared quic.Transport bound to ONE client UDP socket. QUIC demuxes all
 //     sessions off that socket via connection IDs — the direct analog of gRPC's
 //     one shared HTTP/2 connection and SSE-h2's one multiplexed conn. The old
-//     model (false) built a fresh webtransport.Dialer per stream, and each Dial
+//     model (false) built a fresh webtransport.Transport per stream, and each Dial
 //     went through quic.DialAddrEarly -> net.ListenUDP, i.e. ONE UDP SOCKET PER
 //     STREAM (verified: 1000 client sockets at N=1000, ~7 goroutines each). That
 //     socket explosion — not the QUIC protocol — is what collapsed the bench.
@@ -346,7 +346,7 @@ var (
 
 // newWTDialer builds the shared client transport + dialer once, reused by every
 // stream. Returns a cleanup to close the socket at the end of the run.
-func newWTDialer() (*webtransport.Dialer, func(), error) {
+func newWTDialer() (*webtransport.Transport, func(), error) {
 	udpConn, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4zero, Port: 0})
 	if err != nil {
 		return nil, nil, err
@@ -354,7 +354,7 @@ func newWTDialer() (*webtransport.Dialer, func(), error) {
 	_ = udpConn.SetReadBuffer(7 << 20)
 	_ = udpConn.SetWriteBuffer(7 << 20)
 	tr := &quic.Transport{Conn: udpConn}
-	d := &webtransport.Dialer{
+	d := &webtransport.Transport{
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true, NextProtos: []string{"h3"}},
 		QUICConfig: &quic.Config{
 			EnableDatagrams:                  true,
@@ -396,7 +396,7 @@ func wtRunner(url string) runFunc {
 	// clientFor cannot return a cleanup, we lean on process exit to reclaim the
 	// socket — acceptable for a short-lived bench run, and the goroutine/socket
 	// counts we report are sampled live during the run, not after.
-	var shared *webtransport.Dialer
+	var shared *webtransport.Transport
 	if wtShareSocketOpt {
 		d, _, err := newWTDialer()
 		if err != nil {
@@ -407,7 +407,7 @@ func wtRunner(url string) runFunc {
 
 	// dialOnce performs a single handshake attempt under the concurrency gate,
 	// bounded by a short per-attempt timeout so a wedged handshake fails fast.
-	dialOnce := func(ctx context.Context, d *webtransport.Dialer) (*webtransport.Session, error) {
+	dialOnce := func(ctx context.Context, d *webtransport.Transport) (*webtransport.Session, error) {
 		if dialSem != nil {
 			select {
 			case dialSem <- struct{}{}:
@@ -430,7 +430,7 @@ func wtRunner(url string) runFunc {
 	// conn. quic-go's WebTransport handshake wedges a small fraction of connections
 	// under concurrency (they never deliver SETTINGS); a fresh attempt clears it.
 	// The overall stream ctx (cancel-after) remains the hard ceiling.
-	dialWith := func(ctx context.Context, d *webtransport.Dialer) (*webtransport.Session, error) {
+	dialWith := func(ctx context.Context, d *webtransport.Transport) (*webtransport.Session, error) {
 		var lastErr error
 		for attempt := 0; attempt <= wtDialRetriesOpt; attempt++ {
 			if ctx.Err() != nil {
@@ -450,9 +450,9 @@ func wtRunner(url string) runFunc {
 		d := shared
 		if d == nil {
 			// Legacy one-socket-per-dial model (kept for A/B: -wt-share-socket=false).
-			// No DialAddr => webtransport.Dialer falls back to quic.DialAddrEarly,
+			// No DialAddr => webtransport.Transport falls back to quic.DialAddrEarly,
 			// which does net.ListenUDP per Dial: a brand-new UDP socket per stream.
-			d = &webtransport.Dialer{
+			d = &webtransport.Transport{
 				TLSClientConfig: &tls.Config{InsecureSkipVerify: true, NextProtos: []string{"h3"}},
 				QUICConfig:      &quic.Config{EnableDatagrams: true, EnableStreamResetPartialDelivery: true},
 			}
