@@ -12,9 +12,9 @@
 # digest bumps. Digests are multi-arch manifest-list digests, so they still resolve
 # per-platform (amd64/arm64). Refresh with `docker pull <tag> && docker inspect
 # --format '{{index .RepoDigests 0}}' <tag>`. See docs/deployment/supply-chain.md.
-# golang:1.27.4 == go1.27.4, the Go version go.mod asks for
+# golang:1.27.5 == go1.27.5, the Go version go.mod asks for
 # that fixes the reachable stdlib CVEs GO-2026-5037/5039/5856 (govulncheck pre-push gate).
-FROM golang:1.27.4@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5 AS builder
+FROM golang:1.27.5@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb AS builder
 
 WORKDIR /src
 

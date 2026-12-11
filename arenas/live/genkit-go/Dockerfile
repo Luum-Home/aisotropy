@@ -16,7 +16,7 @@
 # key literal.
 
 # ---- build stage ------------------------------------------------------
-FROM golang:1.27.4-bookworm AS build
+FROM golang:1.27.5-bookworm AS build
 WORKDIR /src
 
 # Cache module downloads on their own layer.

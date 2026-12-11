@@ -1,6 +1,6 @@
 module aisotropy-live-adapter
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/Luum-Home/aisotropy v0.0.0
@@ -55,7 +55,7 @@ require (
 	go.opentelemetry.io/otel/sdk v1.47.0 // indirect
 	go.opentelemetry.io/otel/trace v1.47.0 // indirect
 	golang.org/x/exp v0.0.0-20261201173642-769317750722 // indirect
-	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0 // indirect

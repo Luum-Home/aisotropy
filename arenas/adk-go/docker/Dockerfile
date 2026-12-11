@@ -20,7 +20,7 @@
 #   docker build -f docker/Dockerfile -t adk-go-arena:smoke .
 #
 # ── Stage 1: build a static, CGO-free linux binary ──────────────────────────
-FROM golang:1.27.4-bookworm AS build
+FROM golang:1.27.5-bookworm AS build
 WORKDIR /src
 
 # Cache modules first (go.mod/go.sum change less often than source).
