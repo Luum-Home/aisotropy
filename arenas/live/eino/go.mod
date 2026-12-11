@@ -1,6 +1,6 @@
 module eino-live-arena
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/braintrustdata/braintrust-sdk-go/trace/contrib/cloudwego/eino v0.10.0

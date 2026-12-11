@@ -11,7 +11,7 @@
 # environment at container start (see run-docker.sh), exactly like the
 # native run.sh path.
 
-FROM golang:1.27.4-bookworm AS build
+FROM golang:1.27.5-bookworm AS build
 WORKDIR /src
 
 COPY go.mod go.sum ./

@@ -1,6 +1,6 @@
 module github.com/aisotropy/bench-async
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/nats-io/nats.go v1.56.0
